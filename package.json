@@ -1,0 +1,29 @@
+{
+  "name": "nexus-chat",
+  "version": "1.0.0",
+  "description": "Complete FluffyChat-style Matrix client in green",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "build": "echo 'No build needed - pure HTML/CSS/JS'",
+    "deploy": "echo 'Deploy via Netlify'",
+    "test": "echo 'Tests coming soon'"
+  },
+  "keywords": [
+    "matrix",
+    "chat",
+    "fluffychat",
+    "messaging",
+    "e2ee",
+    "pwa"
+  ],
+  "author": "NEXUS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/nexus-chat.git"
+  },
+  "homepage": "https://nexus-chat.netlify.app",
+  "dependencies": {},
+  "devDependencies": {}
+}
