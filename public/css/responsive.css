@@ -1,0 +1,238 @@
+/* ════════════════════════════════════════════════════════════════
+   NEXUS - Responsive Design
+   Mobile-first responsive layout
+   ════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE (< 768px)
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  /* Hide sidebar on mobile */
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    height: 100vh;
+    z-index: 999;
+    transition: left 0.3s ease;
+  }
+  
+  .sidebar.open {
+    left: 0;
+  }
+  
+  /* Chat list takes full width on mobile */
+  .chat-list-container {
+    width: 100%;
+  }
+  
+  /* Hide chat list when chat is open on mobile */
+  .app-main.chat-open .chat-list-container {
+    display: none;
+  }
+  
+  /* Chat view takes full width */
+  .chat-view-container {
+    width: 100%;
+  }
+  
+  /* Back button in chat header on mobile */
+  .chat-header-back {
+    display: flex;
+  }
+  
+  /* Smaller FAB on mobile */
+  .fab {
+    bottom: var(--space-lg);
+    right: var(--space-lg);
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+  
+  /* Reduce message bubble max-width on mobile */
+  .message-bubble {
+    max-width: 85%;
+  }
+  
+  /* Stack input bar buttons on mobile */
+  .input-bar {
+    flex-wrap: wrap;
+  }
+  
+  /* Modals take full screen on small mobile */
+  @media (max-width: 480px) {
+    .modal-content {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      border-radius: 0;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLET (768px - 1024px)
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  /* Narrow sidebar on tablet */
+  .sidebar {
+    width: 240px;
+  }
+  
+  /* Narrow chat list on tablet */
+  .chat-list-container {
+    width: 300px;
+  }
+  
+  /* Reduce padding on tablet */
+  .chat-messages {
+    padding: var(--space-md);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DESKTOP (> 1024px)
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1025px) {
+  /* Default desktop layout - all good! */
+  .chat-header-back {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LANDSCAPE MOBILE
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Reduce vertical padding in landscape */
+  .chat-messages {
+    padding: var(--space-sm) var(--space-lg);
+  }
+  
+  .input-bar {
+    padding: var(--space-sm);
+  }
+  
+  /* Smaller FAB in landscape */
+  .fab {
+    bottom: var(--space-md);
+    right: var(--space-md);
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HIGH DPI / RETINA
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* Optimize for high-DPI displays */
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOUCH DEVICES
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets on touch devices */
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .chat-list-item {
+    padding: var(--space-md) var(--space-md);
+  }
+  
+  /* Remove hover effects on touch */
+  .btn-icon:hover,
+  .sidebar-menu-item:hover,
+  .chat-list-item:hover {
+    background: transparent;
+  }
+  
+  /* Active states for touch feedback */
+  .btn-icon:active,
+  .sidebar-menu-item:active,
+  .chat-list-item:active {
+    background: var(--bg-hover);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRINT STYLES
+   ═══════════════════════════════════════════════════════════════ */
+
+@media print {
+  /* Hide UI elements when printing */
+  .sidebar,
+  .chat-list-container,
+  .input-bar,
+  .fab,
+  .chat-header-actions {
+    display: none !important;
+  }
+  
+  /* Optimize messages for print */
+  .chat-messages {
+    padding: 0;
+  }
+  
+  .message-bubble {
+    max-width: 100%;
+    page-break-inside: avoid;
+  }
+  
+  /* Print in black and white */
+  * {
+    background: white !important;
+    color: black !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DARK MODE PREFERENCE
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-color-scheme: dark) {
+  /* Auto dark mode if system prefers dark */
+  :root:not([data-theme]) {
+    /* Same as [data-theme="dark"] */
+    --bg-primary: #121212;
+    --bg-surface: #1E1E1E;
+    --bg-hover: #2C2C2C;
+    --bg-sidebar: #1A1A1A;
+    --text-primary: #FFFFFF;
+    --text-secondary: #B3B3B3;
+    --text-disabled: #666666;
+    --text-hint: #888888;
+    --bubble-own: #005C4B;
+    --bubble-other: #2C2C2C;
+    --border: #2C2C2C;
+    --border-light: #333333;
+    --divider: #2C2C2C;
+  }
+}

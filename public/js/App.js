@@ -1,0 +1,265 @@
+// ════════════════════════════════════════════════════════════════
+// NEXUS - Main App Component
+// Complete FluffyChat clone with all features
+// ════════════════════════════════════════════════════════════════
+
+const { useState, useEffect, useRef } = React;
+
+function App() {
+  // ─── State Management ───
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [client, setClient] = useState(null);
+  const [userId, setUserId] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [rooms, setRooms] = useState([]);
+  const [activeRoom, setActiveRoom] = useState(null);
+  const [messages, setMessages] = useState([]);
+  
+  // ─── UI State ───
+  const [showSettings, setShowSettings] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  
+  // ─── Theme State (IMPORTANT!) ───
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'light';
+  });
+  
+  const [primaryColor, setPrimaryColor] = useState(() => {
+    return localStorage.getItem('primaryColor') || 'green';
+  });
+  
+  const [fontSize, setFontSize] = useState(() => {
+    return parseInt(localStorage.getItem('fontSize')) || 16;
+  });
+  
+  // ─── Theme Colors ───
+  const COLORS = {
+    green: {
+      primary: '#00C853',
+      light: '#5EFC82',
+      dark: '#009624',
+      name: 'Grün'
+    },
+    orange: {
+      primary: '#FF9800',
+      light: '#FFB74D',
+      dark: '#F57C00',
+      name: 'Orange'
+    },
+    purple: {
+      primary: '#7C4DFF',
+      light: '#B47CFF',
+      dark: '#3F1DCB',
+      name: 'Lila (FluffyChat Original)'
+    },
+    blue: {
+      primary: '#2196F3',
+      light: '#64B5F6',
+      dark: '#1976D2',
+      name: 'Blau'
+    },
+    red: {
+      primary: '#F44336',
+      light: '#E57373',
+      dark: '#D32F2F',
+      name: 'Rot'
+    },
+    pink: {
+      primary: '#E91E63',
+      light: '#F48FB1',
+      dark: '#C2185B',
+      name: 'Pink'
+    },
+    teal: {
+      primary: '#009688',
+      light: '#4DB6AC',
+      dark: '#00796B',
+      name: 'Türkis'
+    },
+    indigo: {
+      primary: '#3F51B5',
+      light: '#7986CB',
+      dark: '#303F9F',
+      name: 'Indigo'
+    }
+  };
+  
+  // ─── Apply Theme ───
+  useEffect(() => {
+    // Apply theme attribute
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    
+    // Apply primary color
+    const color = COLORS[primaryColor];
+    if (color) {
+      document.documentElement.style.setProperty('--primary', color.primary);
+      document.documentElement.style.setProperty('--primary-light', color.light);
+      document.documentElement.style.setProperty('--primary-dark', color.dark);
+      
+      // Update RGB for alpha values
+      const rgb = hexToRgb(color.primary);
+      document.documentElement.style.setProperty('--primary-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+    }
+    localStorage.setItem('primaryColor', primaryColor);
+    
+    // Apply font size
+    document.documentElement.style.fontSize = `${fontSize}px`;
+    localStorage.setItem('fontSize', fontSize);
+  }, [theme, primaryColor, fontSize]);
+  
+  // ─── Helper: Hex to RGB ───
+  function hexToRgb(hex) {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+      r: parseInt(result[1], 16),
+      g: parseInt(result[2], 16),
+      b: parseInt(result[3], 16)
+    } : { r: 0, g: 200, b: 83 };
+  }
+  
+  // ─── Handle Window Resize ───
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  
+  // ─── Login Handler ───
+  async function handleLogin(homeserver, username, password) {
+    try {
+      const matrixClient = window.matrixcs.createClient({
+        baseUrl: homeserver
+      });
+      
+      const loginResponse = await matrixClient.loginWithPassword(username, password);
+      
+      matrixClient.startClient({ initialSyncLimit: 20 });
+      
+      setClient(matrixClient);
+      setUserId(loginResponse.user_id);
+      setDisplayName(username);
+      setLoggedIn(true);
+      
+      // Listen to events
+      matrixClient.on('Room.timeline', handleNewMessage);
+      matrixClient.on('sync', handleSync);
+      
+    } catch (error) {
+      console.error('Login failed:', error);
+      alert('Login fehlgeschlagen: ' + error.message);
+    }
+  }
+  
+  // ─── Sync Handler ───
+  function handleSync(state) {
+    if (state === 'PREPARED' && client) {
+      const allRooms = client.getRooms();
+      setRooms(allRooms);
+    }
+  }
+  
+  // ─── New Message Handler ───
+  function handleNewMessage(event, room) {
+    if (activeRoom && room.roomId === activeRoom.roomId) {
+      loadMessages(room);
+    }
+  }
+  
+  // ─── Load Messages ───
+  function loadMessages(room) {
+    const timeline = room.getLiveTimeline();
+    const events = timeline.getEvents();
+    
+    const messageEvents = events
+      .filter(e => e.getType() === 'm.room.message')
+      .map(e => ({
+        id: e.getId(),
+        sender: e.getSender(),
+        content: e.getContent(),
+        timestamp: e.getTs(),
+        event: e
+      }));
+    
+    setMessages(messageEvents);
+  }
+  
+  // ─── Select Room ───
+  function selectRoom(room) {
+    setActiveRoom(room);
+    loadMessages(room);
+    if (isMobile) {
+      setShowSidebar(false);
+    }
+  }
+  
+  // ─── Send Message ───
+  async function sendMessage(text) {
+    if (!activeRoom || !text.trim()) return;
+    
+    try {
+      await client.sendTextMessage(activeRoom.roomId, text);
+    } catch (error) {
+      console.error('Send failed:', error);
+    }
+  }
+  
+  // ─── Render ───
+  if (!loggedIn) {
+    return <Login onLogin={handleLogin} />;
+  }
+  
+  return (
+    <div className="app-container">
+      {/* Settings Sidebar */}
+      {showSettings && (
+        <Settings
+          theme={theme}
+          setTheme={setTheme}
+          primaryColor={primaryColor}
+          setPrimaryColor={setPrimaryColor}
+          fontSize={fontSize}
+          setFontSize={setFontSize}
+          colors={COLORS}
+          onClose={() => setShowSettings(false)}
+          displayName={displayName}
+          userId={userId}
+        />
+      )}
+      
+      <div className="app-main">
+        {/* Chat List */}
+        <ChatList
+          rooms={rooms}
+          activeRoom={activeRoom}
+          onSelectRoom={selectRoom}
+          onOpenSettings={() => setShowSettings(true)}
+          isMobile={isMobile}
+        />
+        
+        {/* Chat View */}
+        {activeRoom ? (
+          <ChatView
+            room={activeRoom}
+            messages={messages}
+            onSendMessage={sendMessage}
+            client={client}
+          />
+        ) : (
+          <div className="flex-center" style={{flex: 1, color: 'var(--text-secondary)'}}>
+            <div style={{textAlign: 'center'}}>
+              <div style={{fontSize: '48px', marginBottom: '16px'}}>💬</div>
+              <div>Wähle einen Chat aus, um zu beginnen</div>
+            </div>
+          </div>
+        )}
+      </div>
+      
+      {/* FAB Button */}
+      <FAB onClick={() => alert('Neuer Chat erstellen...')} />
+    </div>
+  );
+}
