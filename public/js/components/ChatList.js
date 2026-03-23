@@ -2,9 +2,16 @@
 // ChatList Component - With Tabs & Search
 // ════════════════════════════════════════════════════════════════
 
-function ChatList({ rooms, activeRoom, onSelectRoom, onOpenSettings, isMobile }) {
+function ChatList({ rooms, activeRoom, onSelectRoom, onOpenSettings, onRefresh, isMobile }) {
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // Pull-to-Refresh for mobile
+  const { isPulling, pullDistance, threshold } = usePullToRefresh(() => {
+    if (onRefresh) {
+      onRefresh();
+    }
+  });
   
   // Filter rooms based on active tab
   const filteredRooms = rooms.filter(room => {
@@ -27,6 +34,13 @@ function ChatList({ rooms, activeRoom, onSelectRoom, onOpenSettings, isMobile })
   
   return (
     <div className="chat-list-container">
+      {/* Pull-to-Refresh Indicator */}
+      <PullToRefreshIndicator 
+        isPulling={isPulling}
+        pullDistance={pullDistance}
+        threshold={threshold}
+      />
+      
       {/* Header with Settings */}
       <div style={{
         display: 'flex',

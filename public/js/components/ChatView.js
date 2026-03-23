@@ -60,6 +60,8 @@ function ChatView({ room, messages, onSendMessage, client }) {
               key={msg.id}
               message={msg}
               isOwn={msg.sender === client?.getUserId()}
+              client={client}
+              room={room}
             />
           ))
         )}
@@ -73,11 +75,79 @@ function ChatView({ room, messages, onSendMessage, client }) {
 }
 
 // ─── Message Bubble ───
-function MessageBubble({ message, isOwn }) {
+function MessageBubble({ message, isOwn, client, room }) {
   const [showActions, setShowActions] = useState(false);
   
   function handleLongPress() {
     setShowActions(true);
+  }
+  
+  // Reply to message
+  async function handleReply() {
+    const replyText = prompt('Antwort auf diese Nachricht:');
+    if (replyText && client && room) {
+      try {
+        await client.sendMessage(room.roomId, {
+          msgtype: 'm.text',
+          body: replyText,
+          'm.relates_to': {
+            'm.in_reply_to': {
+              event_id: message.id
+            }
+          }
+        });
+        setShowActions(false);
+      } catch (error) {
+        console.error('Reply failed:', error);
+        alert('Antwort konnte nicht gesendet werden');
+      }
+    }
+  }
+  
+  // Edit message
+  async function handleEdit() {
+    const newText = prompt('Nachricht bearbeiten:', message.content.body);
+    if (newText && newText !== message.content.body && client && room) {
+      try {
+        await client.sendMessage(room.roomId, {
+          msgtype: 'm.text',
+          body: '* ' + newText,
+          'm.new_content': {
+            msgtype: 'm.text',
+            body: newText
+          },
+          'm.relates_to': {
+            rel_type: 'm.replace',
+            event_id: message.id
+          }
+        });
+        setShowActions(false);
+      } catch (error) {
+        console.error('Edit failed:', error);
+        alert('Nachricht konnte nicht bearbeitet werden');
+      }
+    }
+  }
+  
+  // Delete message (redact)
+  async function handleDelete() {
+    if (confirm('Nachricht wirklich löschen?') && client && room) {
+      try {
+        await client.redactEvent(room.roomId, message.id);
+        setShowActions(false);
+      } catch (error) {
+        console.error('Delete failed:', error);
+        alert('Nachricht konnte nicht gelöscht werden');
+      }
+    }
+  }
+  
+  // Forward message
+  function handleForward() {
+    // Copy message text to clipboard for easy forwarding
+    navigator.clipboard.writeText(message.content.body);
+    alert('Nachricht kopiert! Du kannst sie jetzt in einem anderen Chat einfügen.');
+    setShowActions(false);
   }
   
   return (
@@ -118,10 +188,7 @@ function MessageBubble({ message, isOwn }) {
             <button 
               className="btn-icon"
               style={{fontSize: '16px', width: '32px', height: '32px'}}
-              onClick={() => {
-                alert('Antworten...');
-                setShowActions(false);
-              }}
+              onClick={handleReply}
               title="Antworten"
             >
               ↩️
@@ -129,10 +196,7 @@ function MessageBubble({ message, isOwn }) {
             <button 
               className="btn-icon"
               style={{fontSize: '16px', width: '32px', height: '32px'}}
-              onClick={() => {
-                alert('Weiterleiten...');
-                setShowActions(false);
-              }}
+              onClick={handleForward}
               title="Weiterleiten"
             >
               ➡️
@@ -154,10 +218,7 @@ function MessageBubble({ message, isOwn }) {
                 <button 
                   className="btn-icon"
                   style={{fontSize: '16px', width: '32px', height: '32px'}}
-                  onClick={() => {
-                    alert('Bearbeiten...');
-                    setShowActions(false);
-                  }}
+                  onClick={handleEdit}
                   title="Bearbeiten"
                 >
                   ✏️
@@ -165,12 +226,7 @@ function MessageBubble({ message, isOwn }) {
                 <button 
                   className="btn-icon"
                   style={{fontSize: '16px', width: '32px', height: '32px'}}
-                  onClick={() => {
-                    if (confirm('Nachricht löschen?')) {
-                      alert('Gelöscht!');
-                    }
-                    setShowActions(false);
-                  }}
+                  onClick={handleDelete}
                   title="Löschen"
                 >
                   🗑️

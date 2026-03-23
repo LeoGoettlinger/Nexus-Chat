@@ -18,6 +18,7 @@ function App() {
   // ─── UI State ───
   const [showSettings, setShowSettings] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
+  const [showRoomCreation, setShowRoomCreation] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   
   // ─── Theme State (IMPORTANT!) ───
@@ -151,26 +152,58 @@ function App() {
         throw new Error('Matrix SDK nicht geladen. Bitte Seite neu laden.');
       }
       
+      // Create client
       const matrixClient = window.matrixcs.createClient({
         baseUrl: homeserver
       });
       
-      const loginResponse = await matrixClient.loginWithPassword(username, password);
+      // Try login
+      let loginResponse;
+      try {
+        loginResponse = await matrixClient.loginWithPassword(username, password);
+      } catch (loginError) {
+        // If password login fails, try different auth methods
+        console.error('Password login failed:', loginError);
+        throw new Error('Login fehlgeschlagen. Bitte Benutzername und Passwort prüfen.');
+      }
       
-      await matrixClient.startClient({ initialSyncLimit: 20 });
+      // Create new client with access token
+      const authenticatedClient = window.matrixcs.createClient({
+        baseUrl: homeserver,
+        accessToken: loginResponse.access_token,
+        userId: loginResponse.user_id
+      });
       
-      setClient(matrixClient);
+      // Start client
+      await authenticatedClient.startClient({ 
+        initialSyncLimit: 20,
+        lazyLoadMembers: true
+      });
+      
+      setClient(authenticatedClient);
       setUserId(loginResponse.user_id);
-      setDisplayName(username);
+      setDisplayName(loginResponse.user_id.split(':')[0].replace('@', ''));
       setLoggedIn(true);
       
       // Listen to events
-      matrixClient.on('Room.timeline', handleNewMessage);
-      matrixClient.on('sync', handleSync);
+      authenticatedClient.on('Room.timeline', handleNewMessage);
+      authenticatedClient.on('sync', handleSync);
+      authenticatedClient.on('Room', handleNewRoom);
       
     } catch (error) {
       console.error('Login failed:', error);
       alert('Login fehlgeschlagen: ' + error.message);
+      throw error;
+    }
+  }
+  
+  // ─── New Room Handler ───
+  function handleNewRoom(room) {
+    console.log('New room:', room.name);
+    // Refresh room list
+    if (client) {
+      const allRooms = client.getRooms();
+      setRooms(allRooms);
     }
   }
   
@@ -240,6 +273,37 @@ function App() {
     }
   }
   
+  // ─── Room Created Handler ───
+  function handleRoomCreated(roomId) {
+    console.log('Room created successfully:', roomId);
+    // Refresh rooms list
+    if (client) {
+      const allRooms = client.getRooms();
+      setRooms(allRooms);
+      
+      // Find and select the new room
+      const newRoom = allRooms.find(r => r.roomId === roomId);
+      if (newRoom) {
+        setActiveRoom(newRoom);
+      }
+    }
+  }
+  
+  // ─── Refresh Rooms ───
+  function handleRefresh() {
+    if (client) {
+      // Force sync
+      client.stopClient();
+      client.startClient({ initialSyncLimit: 20 });
+      
+      // Update rooms list
+      setTimeout(() => {
+        const allRooms = client.getRooms();
+        setRooms(allRooms);
+      }, 1000);
+    }
+  }
+  
   // ─── Render ───
   if (!loggedIn) {
     return <Login onLogin={handleLogin} />;
@@ -263,6 +327,15 @@ function App() {
         />
       )}
       
+      {/* Room Creation Dialog */}
+      {showRoomCreation && client && (
+        <RoomCreationDialog
+          client={client}
+          onClose={() => setShowRoomCreation(false)}
+          onRoomCreated={handleRoomCreated}
+        />
+      )}
+      
       <div className="app-main">
         {/* Chat List */}
         <ChatList
@@ -270,6 +343,7 @@ function App() {
           activeRoom={activeRoom}
           onSelectRoom={selectRoom}
           onOpenSettings={() => setShowSettings(true)}
+          onRefresh={handleRefresh}
           isMobile={isMobile}
         />
         
@@ -292,7 +366,7 @@ function App() {
       </div>
       
       {/* FAB Button */}
-      <FAB onClick={() => alert('Neuer Chat erstellen...')} />
+      <FAB onClick={() => setShowRoomCreation(true)} />
     </div>
   );
 }
