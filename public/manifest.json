@@ -1,7 +1,7 @@
 {
-  "name": "NEXUS - FluffyChat Green Edition",
+  "name": "NEXUS - Matrix Chat Client",
   "short_name": "NEXUS",
-  "description": "Complete FluffyChat experience in Green & Orange",
+  "description": "Complete Matrix chat experience in Green & Orange themes",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#00C853",

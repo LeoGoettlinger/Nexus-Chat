@@ -80,7 +80,7 @@
 }
 
 .login-button {
-  background: #5E35B1;
+  background: #00C853;
   color: white;
   padding: var(--space-md);
   border-radius: var(--radius-pill);
@@ -90,7 +90,7 @@
 }
 
 .login-button:hover {
-  background: #4A148C;
+  background: #009624;
 }
 
 .login-alternative {

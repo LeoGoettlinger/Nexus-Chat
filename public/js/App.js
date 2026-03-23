@@ -33,6 +33,21 @@ function App() {
     return parseInt(localStorage.getItem('fontSize')) || 16;
   });
   
+  // ─── Notification Manager ───
+  const notificationManager = NotificationManager();
+  
+  // Request notification permission on mount
+  useEffect(() => {
+    if (loggedIn && notificationManager.isSupported && notificationManager.permission === 'default') {
+      // Ask for permission after 2 seconds
+      setTimeout(() => {
+        if (confirm('Möchtest du Benachrichtigungen für neue Nachrichten aktivieren?')) {
+          notificationManager.requestPermission();
+        }
+      }, 2000);
+    }
+  }, [loggedIn]);
+  
   // ─── Theme Colors ───
   const COLORS = {
     green: {
@@ -131,13 +146,18 @@ function App() {
   // ─── Login Handler ───
   async function handleLogin(homeserver, username, password) {
     try {
+      // Check if Matrix SDK is loaded
+      if (!window.matrixcs) {
+        throw new Error('Matrix SDK nicht geladen. Bitte Seite neu laden.');
+      }
+      
       const matrixClient = window.matrixcs.createClient({
         baseUrl: homeserver
       });
       
       const loginResponse = await matrixClient.loginWithPassword(username, password);
       
-      matrixClient.startClient({ initialSyncLimit: 20 });
+      await matrixClient.startClient({ initialSyncLimit: 20 });
       
       setClient(matrixClient);
       setUserId(loginResponse.user_id);
@@ -166,6 +186,19 @@ function App() {
   function handleNewMessage(event, room) {
     if (activeRoom && room.roomId === activeRoom.roomId) {
       loadMessages(room);
+    }
+    
+    // Send notification if not in active room
+    if ((!activeRoom || room.roomId !== activeRoom.roomId) && notificationManager) {
+      const content = event.getContent();
+      const sender = event.getSender();
+      if (content.body && sender !== userId) {
+        notificationManager.sendNotification(
+          room.name || 'Neue Nachricht',
+          `${sender}: ${content.body}`,
+          null
+        );
+      }
     }
   }
   

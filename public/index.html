@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00C853">
-  <title>NEXUS - FluffyChat Green Edition</title>
+  <title>NEXUS - Matrix Chat Client</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,10 @@
   
   <!-- All Components (in order!) -->
   <script type="text/babel" src="js/components/Helpers.js"></script>
+  <script type="text/babel" src="js/components/CallManager.js"></script>
   <script type="text/babel" src="js/components/VoiceRecorder.js"></script>
   <script type="text/babel" src="js/components/GifPicker.js"></script>
+  <script type="text/babel" src="js/components/StickerPicker.js"></script>
   <script type="text/babel" src="js/components/Settings.js"></script>
   <script type="text/babel" src="js/components/InputBar.js"></script>
   <script type="text/babel" src="js/components/ChatView.js"></script>
@@ -41,6 +43,20 @@
   
   <!-- Initialize -->
   <script type="text/babel">
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(registration => {
+            console.log('✅ Service Worker registered:', registration);
+          })
+          .catch(error => {
+            console.log('❌ Service Worker registration failed:', error);
+          });
+      });
+    }
+    
+    // Initialize App
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>

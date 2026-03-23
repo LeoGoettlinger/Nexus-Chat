@@ -10,6 +10,11 @@ function ChatView({ room, messages, onSendMessage, client }) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
   
+  // Send message wrapper
+  function handleSendMessage(text) {
+    onSendMessage(text);
+  }
+  
   return (
     <div className="chat-view-container">
       {/* Header */}
@@ -27,6 +32,11 @@ function ChatView({ room, messages, onSendMessage, client }) {
         </div>
         
         <div className="chat-header-actions">
+          <CallManager
+            roomId={room.roomId}
+            roomName={room.name}
+            onSendMessage={handleSendMessage}
+          />
           <button className="btn-icon">🔍</button>
           <button className="btn-icon">⋮</button>
         </div>
@@ -64,6 +74,12 @@ function ChatView({ room, messages, onSendMessage, client }) {
 
 // ─── Message Bubble ───
 function MessageBubble({ message, isOwn }) {
+  const [showActions, setShowActions] = useState(false);
+  
+  function handleLongPress() {
+    setShowActions(true);
+  }
+  
   return (
     <div className={`message-bubble ${isOwn ? 'own' : 'other'}`}>
       {!isOwn && (
@@ -72,10 +88,105 @@ function MessageBubble({ message, isOwn }) {
         </div>
       )}
       
-      <div className="message-content">
+      <div 
+        className="message-content"
+        onClick={handleLongPress}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setShowActions(true);
+        }}
+      >
         <div className="message-text">
           {message.content.body}
         </div>
+        
+        {/* Message Actions (on click/long-press) */}
+        {showActions && (
+          <div style={{
+            position: 'absolute',
+            top: '-40px',
+            right: isOwn ? 0 : 'auto',
+            left: isOwn ? 'auto' : 0,
+            display: 'flex',
+            gap: '4px',
+            background: 'var(--bg-surface)',
+            padding: '4px',
+            borderRadius: '8px',
+            boxShadow: 'var(--shadow-lg)',
+            zIndex: 10
+          }}>
+            <button 
+              className="btn-icon"
+              style={{fontSize: '16px', width: '32px', height: '32px'}}
+              onClick={() => {
+                alert('Antworten...');
+                setShowActions(false);
+              }}
+              title="Antworten"
+            >
+              ↩️
+            </button>
+            <button 
+              className="btn-icon"
+              style={{fontSize: '16px', width: '32px', height: '32px'}}
+              onClick={() => {
+                alert('Weiterleiten...');
+                setShowActions(false);
+              }}
+              title="Weiterleiten"
+            >
+              ➡️
+            </button>
+            <button 
+              className="btn-icon"
+              style={{fontSize: '16px', width: '32px', height: '32px'}}
+              onClick={() => {
+                navigator.clipboard.writeText(message.content.body);
+                alert('Kopiert!');
+                setShowActions(false);
+              }}
+              title="Kopieren"
+            >
+              📋
+            </button>
+            {isOwn && (
+              <>
+                <button 
+                  className="btn-icon"
+                  style={{fontSize: '16px', width: '32px', height: '32px'}}
+                  onClick={() => {
+                    alert('Bearbeiten...');
+                    setShowActions(false);
+                  }}
+                  title="Bearbeiten"
+                >
+                  ✏️
+                </button>
+                <button 
+                  className="btn-icon"
+                  style={{fontSize: '16px', width: '32px', height: '32px'}}
+                  onClick={() => {
+                    if (confirm('Nachricht löschen?')) {
+                      alert('Gelöscht!');
+                    }
+                    setShowActions(false);
+                  }}
+                  title="Löschen"
+                >
+                  🗑️
+                </button>
+              </>
+            )}
+            <button 
+              className="btn-icon"
+              style={{fontSize: '16px', width: '32px', height: '32px'}}
+              onClick={() => setShowActions(false)}
+              title="Schließen"
+            >
+              ✕
+            </button>
+          </div>
+        )}
       </div>
       
       <div className="message-time">

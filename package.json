@@ -1,7 +1,7 @@
 {
   "name": "nexus-chat",
   "version": "1.0.0",
-  "description": "Complete FluffyChat-style Matrix client in green",
+  "description": "Complete NEXUS Matrix client - Material Design 3 in Green & Orange",
   "main": "index.html",
   "scripts": {
     "dev": "python3 -m http.server 8000",
@@ -12,7 +12,7 @@
   "keywords": [
     "matrix",
     "chat",
-    "fluffychat",
+    "nexus",
     "messaging",
     "e2ee",
     "pwa"

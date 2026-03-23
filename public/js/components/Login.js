@@ -24,14 +24,19 @@ function Login({ onLogin }) {
       <div className="login-card">
         {/* Logo */}
         <div className="login-logo">
-          <div className="login-logo-icon">
-            🐱
+          <div className="login-logo-icon" style={{
+            background: 'linear-gradient(135deg, #00C853, #5EFC82)',
+            fontSize: '48px'
+          }}>
+            💬
           </div>
-          <div className="login-logo-text">fluffychat</div>
+          <div className="login-logo-text" style={{color: 'var(--primary)'}}>
+            NEXUS
+          </div>
           <div className="login-logo-tagline">
-            Mit FluffyChat kannst du über verschiedene Messenger hinweg
+            Mit NEXUS kannst du über verschiedene Messenger hinweg
             mit deinen Freunden chatten. Erfahre mehr dazu auf matrix.org
-            oder tippe einfach auf "+Fortfahren".
+            oder tippe einfach auf "Fortfahren".
           </div>
         </div>
         

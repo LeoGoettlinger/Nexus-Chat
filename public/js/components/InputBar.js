@@ -6,8 +6,11 @@ function InputBar({ onSendMessage }) {
   const [message, setMessage] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showGifPicker, setShowGifPicker] = useState(false);
+  const [showStickerPicker, setShowStickerPicker] = useState(false);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
   
   function handleSend() {
     if (message.trim()) {
@@ -24,14 +27,86 @@ function InputBar({ onSendMessage }) {
     }
   }
   
+  // ─── Drag & Drop Handlers ───
+  function handleDragEnter(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }
+  
+  function handleDragLeave(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }
+  
+  function handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  
+  function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFileUpload(files);
+    }
+  }
+  
+  function handleFileUpload(files) {
+    const file = files[0];
+    console.log('File uploaded:', file.name);
+    alert(`Datei hochgeladen: ${file.name}\n(Demo - würde jetzt gesendet)`);
+  }
+  
   return (
-    <div className="input-bar">
+    <div 
+      className="input-bar"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {/* Drag & Drop Overlay */}
+      {isDragging && (
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(var(--primary-rgb), 0.1)',
+          border: '2px dashed var(--primary)',
+          borderRadius: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '18px',
+          fontWeight: '500',
+          color: 'var(--primary)',
+          zIndex: 10,
+          pointerEvents: 'none'
+        }}>
+          📁 Datei hier ablegen...
+        </div>
+      )}
+      
       {/* Left Actions */}
       <div className="input-bar-actions-left">
         {/* File Attachment */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          style={{display: 'none'}}
+          onChange={(e) => {
+            if (e.target.files?.length > 0) {
+              handleFileUpload(e.target.files);
+            }
+          }}
+        />
         <button 
           className="btn-icon"
-          onClick={() => alert('Datei auswählen...')}
+          onClick={() => fileInputRef.current?.click()}
           title="Datei anhängen"
         >
           📎
@@ -61,7 +136,7 @@ function InputBar({ onSendMessage }) {
               rows={1}
             />
             
-            {/* Bottom Actions (Voice, GIF, Emoji) */}
+            {/* Bottom Actions (Voice, Sticker, GIF, Emoji) */}
             <div style={{display: 'flex', gap: '4px'}}>
               {/* Voice Message Button */}
               <button
@@ -70,6 +145,15 @@ function InputBar({ onSendMessage }) {
                 title="Sprachnachricht"
               >
                 🎤
+              </button>
+              
+              {/* Sticker Picker Button */}
+              <button
+                className="btn-icon"
+                onClick={() => setShowStickerPicker(!showStickerPicker)}
+                title="Sticker senden"
+              >
+                😺
               </button>
               
               {/* GIF Picker Button */}
@@ -125,6 +209,18 @@ function InputBar({ onSendMessage }) {
             alert('GIF wird gesendet! (Demo)');
           }}
           onClose={() => setShowGifPicker(false)}
+        />
+      )}
+      
+      {/* Sticker Picker Modal */}
+      {showStickerPicker && (
+        <StickerPicker
+          onSelect={(sticker) => {
+            setMessage(message + sticker);
+            setShowStickerPicker(false);
+            textareaRef.current?.focus();
+          }}
+          onClose={() => setShowStickerPicker(false)}
         />
       )}
     </div>
