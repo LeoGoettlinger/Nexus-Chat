@@ -2,9 +2,13 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#00C853">
-  <title>NEXUS - Matrix Chat Client</title>
+  <meta name="description" content="NEXUS - Modern Matrix Chat Client">
+  <title>NEXUS - Matrix Chat</title>
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,22 +19,127 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/responsive.css">
   
-  <!-- React (Production CDN) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Loading Screen Style -->
+  <style>
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      z-index: 9999;
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #E0E0E0;
+      border-top-color: #00C853;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      margin-top: 20px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      color: #424242;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">NEXUS wird geladen...</div>
+  </div>
+  
+  <!-- App Root -->
+  <div id="root"></div>
+  
+  <!-- React from CDN -->
+  <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone@7.23.5/babel.min.js"></script>
   
   <!-- Matrix SDK -->
   <script src="https://cdn.jsdelivr.net/npm/matrix-js-sdk@32/dist/browser-matrix.min.js"></script>
-</head>
-<body>
-  <div id="root"></div>
   
-  <!-- All Components (in order!) -->
+  <!-- Initialize -->
+  <script>
+    console.log('🚀 NEXUS Loading...');
+    console.log('React:', typeof React !== 'undefined' ? 'OK' : 'MISSING');
+    console.log('ReactDOM:', typeof ReactDOM !== 'undefined' ? 'OK' : 'MISSING');
+    console.log('Babel:', typeof Babel !== 'undefined' ? 'OK' : 'MISSING');
+    console.log('Matrix SDK:', typeof matrixcs !== 'undefined' ? 'OK' : 'MISSING');
+    
+    // Remove loading screen once all resources loaded
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('loading-screen');
+        if (loader) {
+          loader.style.opacity = '0';
+          loader.style.transition = 'opacity 0.3s';
+          setTimeout(() => loader.remove(), 300);
+        }
+      }, 500);
+    });
+    
+    // Error handler
+    window.addEventListener('error', (e) => {
+      console.error('Error:', e.error);
+      const loader = document.getElementById('loading-screen');
+      if (loader) {
+        loader.innerHTML = `
+          <div style="text-align: center; padding: 20px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">⚠️</div>
+            <div style="font-size: 18px; color: #d32f2f;">Fehler beim Laden</div>
+            <div style="font-size: 14px; color: #666; margin-top: 10px;">
+              Bitte Seite neu laden
+            </div>
+            <button onclick="location.reload()" style="
+              margin-top: 20px;
+              padding: 12px 24px;
+              background: #00C853;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              font-size: 14px;
+              cursor: pointer;
+            ">
+              Neu laden
+            </button>
+          </div>
+        `;
+      }
+    });
+  </script>
+  
+  <!-- Components (order matters!) -->
   <script type="text/babel" src="js/components/Helpers.js"></script>
+  <script type="text/babel" src="js/components/ShareSheet.js"></script>
+  <script type="text/babel" src="js/components/E2EESetup.js"></script>
+  <script type="text/babel" src="js/components/MessageScheduling.js"></script>
+  <script type="text/babel" src="js/components/ReadReceipts.js"></script>
+  <script type="text/babel" src="js/components/HapticFeedback.js"></script>
+  <script type="text/babel" src="js/components/SwipeGestures.js"></script>
+  <script type="text/babel" src="js/components/ImageCompression.js"></script>
+  <script type="text/babel" src="js/components/MarkdownRenderer.js"></script>
+  <script type="text/babel" src="js/components/MessageContent.js"></script>
+  <script type="text/babel" src="js/components/LinkPreview.js"></script>
   <script type="text/babel" src="js/components/PullToRefresh.js"></script>
   <script type="text/babel" src="js/components/ImageViewer.js"></script>
   <script type="text/babel" src="js/components/MediaPlayers.js"></script>
+  <script type="text/babel" src="js/components/AccountSettings.js"></script>
   <script type="text/babel" src="js/components/RoomCreationDialog.js"></script>
   <script type="text/babel" src="js/components/CallManager.js"></script>
   <script type="text/babel" src="js/components/VoiceRecorder.js"></script>
@@ -45,24 +154,15 @@
   <!-- Main App -->
   <script type="text/babel" src="js/App.js"></script>
   
-  <!-- Initialize -->
-  <script type="text/babel">
-    // Register Service Worker
+  <!-- Service Worker Registration -->
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js')
-          .then(registration => {
-            console.log('✅ Service Worker registered:', registration);
-          })
-          .catch(error => {
-            console.log('❌ Service Worker registration failed:', error);
-          });
+          .then(reg => console.log('✅ SW registered'))
+          .catch(err => console.log('❌ SW registration failed:', err));
       });
     }
-    
-    // Initialize App
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
   </script>
 </body>
 </html>

@@ -13,10 +13,12 @@ function Settings({
   colors,
   onClose,
   displayName,
-  userId
+  userId,
+  client
 }) {
   const [activeTab, setActiveTab] = useState('style');
   const [showBackupModal, setShowBackupModal] = useState(false);
+  const [showAccountSettings, setShowAccountSettings] = useState(false);
   
   // ─── Theme Toggle (Hell/Dunkel/System) ───
   function ThemeToggle() {
@@ -369,8 +371,73 @@ function Settings({
           </div>
         )}
         
-        {/* Other tabs */}
-        {activeTab !== 'style' && (
+        {/* Account Tab Content */}
+        {activeTab === 'account' && (
+          <div>
+            <div style={{
+              padding: '16px',
+              background: 'var(--bg-hover)',
+              borderRadius: '12px',
+              marginBottom: '16px'
+            }}>
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '12px',
+                marginBottom: '12px'
+              }}>
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  background: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'white',
+                  fontSize: '24px',
+                  fontWeight: '500'
+                }}>
+                  {displayName?.[0]?.toUpperCase() || '?'}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: '500', fontSize: '16px' }}>
+                    {displayName || 'Unbekannt'}
+                  </div>
+                  <div style={{ 
+                    fontSize: '13px', 
+                    color: 'var(--text-secondary)',
+                    wordBreak: 'break-all'
+                  }}>
+                    {userId}
+                  </div>
+                </div>
+              </div>
+              
+              <button
+                className="btn-primary"
+                onClick={() => setShowAccountSettings(true)}
+                style={{ width: '100%' }}
+              >
+                ⚙️ Account bearbeiten
+              </button>
+            </div>
+            
+            <div style={{
+              padding: '16px',
+              background: 'rgba(var(--primary-rgb), 0.1)',
+              borderRadius: '12px',
+              fontSize: '13px',
+              lineHeight: '1.5',
+              color: 'var(--text-secondary)'
+            }}>
+              <strong>💡 Tipp:</strong> Hier kannst du dein Profilbild, deinen Anzeigenamen und andere Account-Einstellungen ändern.
+            </div>
+          </div>
+        )}
+        
+        {/* Notifications & Other tabs */}
+        {(activeTab === 'notifications' || activeTab === 'security' || activeTab === 'chat') && (
           <div style={{
             padding: '32px',
             textAlign: 'center',
@@ -385,6 +452,20 @@ function Settings({
       {/* Chat Backup Modal */}
       {showBackupModal && (
         <ChatBackupModal onClose={() => setShowBackupModal(false)} />
+      )}
+      
+      {/* Account Settings Modal */}
+      {showAccountSettings && client && (
+        <AccountSettings
+          client={client}
+          userId={userId}
+          displayName={displayName}
+          onClose={() => setShowAccountSettings(false)}
+          onUpdate={() => {
+            // Refresh will happen on next sync
+            console.log('Account updated');
+          }}
+        />
       )}
     </div>
   );

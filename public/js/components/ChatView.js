@@ -69,7 +69,11 @@ function ChatView({ room, messages, onSendMessage, client }) {
       </div>
       
       {/* Input Bar */}
-      <InputBar onSendMessage={onSendMessage} />
+      <InputBar 
+        onSendMessage={onSendMessage}
+        client={client}
+        room={room}
+      />
     </div>
   );
 }
@@ -166,9 +170,7 @@ function MessageBubble({ message, isOwn, client, room }) {
           setShowActions(true);
         }}
       >
-        <div className="message-text">
-          {message.content.body}
-        </div>
+        <MessageWithLinkPreviews content={message.content.body} />
         
         {/* Message Actions (on click/long-press) */}
         {showActions && (

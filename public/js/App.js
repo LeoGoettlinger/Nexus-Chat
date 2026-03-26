@@ -185,6 +185,18 @@ function App() {
       setDisplayName(loginResponse.user_id.split(':')[0].replace('@', ''));
       setLoggedIn(true);
       
+      // Initialize E2EE
+      try {
+        const e2eeInitialized = await E2EEManager.initialize(authenticatedClient);
+        if (e2eeInitialized) {
+          console.log('✅ E2EE ready');
+          await E2EEManager.setupDeviceVerification(authenticatedClient);
+        }
+      } catch (error) {
+        console.log('E2EE setup skipped:', error.message);
+        // Not critical - continue without E2EE
+      }
+      
       // Listen to events
       authenticatedClient.on('Room.timeline', handleNewMessage);
       authenticatedClient.on('sync', handleSync);
@@ -324,6 +336,7 @@ function App() {
           onClose={() => setShowSettings(false)}
           displayName={displayName}
           userId={userId}
+          client={client}
         />
       )}
       
