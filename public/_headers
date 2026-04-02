@@ -1,0 +1,47 @@
+# Cloudflare Pages Headers Configuration
+# Optimized for NEXUS Matrix Client
+
+/*
+  # Security Headers
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  
+  # CSP (Content Security Policy)
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.matrix.org wss://*.matrix.org https://opengraph.io https://tenor.googleapis.com; worker-src 'self' blob:; media-src 'self' blob:;
+  
+  # Performance Headers
+  Cache-Control: public, max-age=0, must-revalidate
+
+# JavaScript Files - Long cache (1 year)
+/js/*.js
+  Cache-Control: public, max-age=31536000, immutable
+  
+# CSS Files - Long cache (1 year)
+/css/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts - Long cache (1 year)
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+  
+# Images - Medium cache (1 week)
+/assets/*
+  Cache-Control: public, max-age=604800, immutable
+
+# Service Worker - No cache (always fresh)
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Manifest - Short cache (1 hour)
+/manifest.json
+  Cache-Control: public, max-age=3600
+
+# CDN Resources - Preconnect hints
+/*.html
+  Link: <https://unpkg.com>; rel=preconnect; crossorigin
+  Link: <https://cdn.jsdelivr.net>; rel=preconnect; crossorigin
+  Link: <https://fonts.googleapis.com>; rel=preconnect
+  Link: <https://fonts.gstatic.com>; rel=preconnect; crossorigin
